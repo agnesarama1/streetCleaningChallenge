@@ -1,0 +1,138 @@
+{
+  "j": {
+    "diagnostics": [
+      {
+        "code": "VALIDATION_OK",
+        "context": "",
+        "message": "Submission passed semantic validation and scoring.",
+        "severity": "info"
+      }
+    ],
+    "parsedSummary": {
+      "alpha": 0.3,
+      "connectorStreetCount": 122,
+      "depot": 0,
+      "mandatoryStreetCount": 126,
+      "nodes": 100,
+      "optionalStreetCount": 152,
+      "streets": 400,
+      "timeLimit": 113715,
+      "vehicles": 8
+    },
+    "score": 0.8426305062623327,
+    "scoreBreakdown": {
+      "alpha": 0.3,
+      "cleanedMandatoryCount": 126,
+      "cleanedOptionalCount": 43,
+      "coverage": 0.6378653704962007,
+      "distinctCleanedLength": 862711,
+      "efficiency": 0.9303869930192464,
+      "finalScore": 0.8426305062623327,
+      "lMax": 1352497,
+      "totalWaste": 937.5799999999999,
+      "wMax": 13468.460000000001
+    },
+    "status": "VALID",
+    "steps": [
+      {
+        "details": "Instance parsed successfully.",
+        "name": "Parse instance",
+        "success": true
+      },
+      {
+        "details": "All instance-level checks passed.",
+        "name": "Validate instance",
+        "success": true
+      },
+      {
+        "details": "Submission parsed successfully.",
+        "name": "Parse submission",
+        "success": true
+      },
+      {
+        "details": "Submission format is valid.",
+        "name": "Validate submission format",
+        "success": true
+      },
+      {
+        "details": "All semantic checks passed.",
+        "name": "Validate submission semantics",
+        "success": true
+      },
+      {
+        "details": "Score computed successfully.",
+        "name": "Compute score",
+        "success": true
+      }
+    ],
+    "summary": "Submission is valid."
+  },
+  "k": {
+    "diagnostics": [
+      {
+        "code": "VALIDATION_OK",
+        "context": "",
+        "message": "Submission passed semantic validation and scoring.",
+        "severity": "info"
+      }
+    ],
+    "parsedSummary": {
+      "alpha": 0.5,
+      "connectorStreetCount": 247,
+      "depot": 0,
+      "mandatoryStreetCount": 217,
+      "nodes": 140,
+      "optionalStreetCount": 236,
+      "streets": 700,
+      "timeLimit": 153676,
+      "vehicles": 10
+    },
+    "score": 0.8402199362161789,
+    "scoreBreakdown": {
+      "alpha": 0.5,
+      "cleanedMandatoryCount": 217,
+      "cleanedOptionalCount": 84,
+      "coverage": 0.705383194343226,
+      "distinctCleanedLength": 1581558,
+      "efficiency": 0.9750566780891317,
+      "finalScore": 0.8402199362161789,
+      "lMax": 2242126,
+      "totalWaste": 603.1399999999999,
+      "wMax": 24180.420000000016
+    },
+    "status": "VALID",
+    "steps": [
+      {
+        "details": "Instance parsed successfully.",
+        "name": "Parse instance",
+        "success": true
+      },
+      {
+        "details": "All instance-level checks passed.",
+        "name": "Validate instance",
+        "success": true
+      },
+      {
+        "details": "Submission parsed successfully.",
+        "name": "Parse submission",
+        "success": true
+      },
+      {
+        "details": "Submission format is valid.",
+        "name": "Validate submission format",
+        "success": true
+      },
+      {
+        "details": "All semantic checks passed.",
+        "name": "Validate submission semantics",
+        "success": true
+      },
+      {
+        "details": "Score computed successfully.",
+        "name": "Compute score",
+        "success": true
+      }
+    ],
+    "summary": "Submission is valid."
+  }
+}
