@@ -2,6 +2,7 @@
 // Stage 1: capacity-aware insertion, relocation and exchanges.
 // Stage 2: reoptimize traversal directions by dynamic programming.
 // Stage 3: load a validated route file and exchange equal-capacity route tails.
+// Stage 4: block relocation and direction-aware reversal.
 // Positive street indices are 1-based internally. Arc 0 is the depot sentinel.
 #ifndef STAGE
 #define STAGE 3
@@ -137,6 +138,52 @@ void tails(State&s){
  }
  }
 }
+// Move a consecutive block, preserving internal arcs. Evaluate all gaps.
+void chain(State&s,int i,int maxLen){
+ auto&r=s.r[i];
+ double bestDiff=-1e-6;int A=0,B=0,H=0,Q=0,dc=0,dd=0;double dg=0;
+ for(int a=1;a+1<r.size();a++){
+   int internal=t[r[a]],need=req[r[a]/2];double g[K]={};
+   for(int b=a+1;b+1<r.size()&&b<a+maxLen;b++){
+     internal+=linkcost(r[b-1],r[b])+t[r[b]]; need=max(need,req[r[b]/2]);
+     int removed=internal+linkcost(r[a-1],r[a])+linkcost(r[b],r[b+1])-linkcost(r[a-1],r[b+1]);
+     for(int h=0;h<k;h++){
+       if(cap[h]<need)continue;
+       if(b==a+1)g[h]=gain[h][r[a]/2]-gain[i][r[a]/2];
+       g[h]+=gain[h][r[b]/2]-gain[i][r[b]/2];
+       auto&p=s.r[h];int d=100000000,q0=0;
+       for(int q=1;q<p.size();q++){
+          if(i==h&&q>=a&&q<=b+1)continue;
+          int z=internal+linkcost(p[q-1],r[a])+linkcost(r[b],p[q])-linkcost(p[q-1],p[q]);
+          if(z<d)d=z,q0=q;
+       }
+       if(!q0)continue;
+       double diff=i==h?loss(s.cost[i]+d-removed)-loss(s.cost[i]):loss(s.cost[i]-removed)+loss(s.cost[h]+d)-loss(s.cost[i])-loss(s.cost[h])-g[h];
+       if(diff<bestDiff)bestDiff=diff,A=a,B=b,H=h,Q=q0,dc=removed,dd=d,dg=g[h];
+     }
+   }
+ }
+ if(A){
+   V part(r.begin()+A,r.begin()+B+1);r.erase(r.begin()+A,r.begin()+B+1);
+   if(i==H&&Q>B)Q-=part.size();
+   s.r[H].insert(s.r[H].begin()+Q,part.begin(),part.end());
+   s.cost[i]-=dc;s.cost[H]+=dd;s.val+=dg;
+ }
+}
+// Reverse service order with the cheapest available orientation per arc.
+void invert(State&s,int i){
+ auto&r=s.r[i];int A=0,B=0,change=0;
+ auto rev=[](int a){return dir[a/2]==2?(a^1):a;};
+ for(int a=1;a+2<r.size();a++){
+   int diff=0;
+   for(int b=a+1;b+1<r.size();b++){
+     diff+=linkcost(rev(r[b]),rev(r[b-1]))-linkcost(r[b-1],r[b]);
+     int d=diff+linkcost(r[a-1],rev(r[b]))+linkcost(rev(r[a]),r[b+1])-linkcost(r[a-1],r[a])-linkcost(r[b],r[b+1]);
+     if(d<change)change=d,A=a,B=b;
+   }
+ }
+ if(A){reverse(r.begin()+A,r.begin()+B+1);for(int j=A;j<=B;j++)r[j]=rev(r[j]);s.cost[i]+=change;}
+}
 int main(int argc,char**argv){
  if(argc<4 || argc>5) return 2;
  path=argv[1];int mode=atoi(argv[2]),rounds=atoi(argv[3]);
@@ -199,11 +246,13 @@ int main(int argc,char**argv){
  int count=2+step%(6+mode%17);int start=(step*7+step/11+mode)%k;
 #else
  weight=feasible?.018+.012*((step/60+mode)%10):.32+.1*((step/40+mode)%8);
- if(step%(70+mode*9)==0)s=best>-1e49?elite:champion;
+ if(step%(STAGE==4?90+mode*8:70+mode*9)==0)s=best>-1e49?elite:champion;
  if(feasible){
  weight*=0.5+(mode%5)*.32;
  if(step%35==34)weight=.003;
  if(mode%2)pen*=.6;
+ if(STAGE==4 && step%70>55)pen=8;
+
  }
  State z=s;V removed;
  int count=1+step%(5+mode%17);int start=(step*7+step/11+mode)%k;
@@ -241,7 +290,14 @@ int main(int argc,char**argv){
  for(int b=0;b<opts.size();b++){int j=opts[(step*11+b)%opts.size()];if(z.has[j])continue;
  Move a=insert(z,j);if(a.l<0)add(z,a);}
  }
- if(step%2==0)exchange(z,step);if(step%3==0)tails(z);
+ if(step%2==0)exchange(z,step);
+ if(step%3==0)tails(z);
+ if(STAGE==4){
+ for(int h=0;h<k;h++)invert(z,h);
+ chain(z,(step+step/7)%k,6);
+ if(step%5==0)for(int h=0;h<k;h++)chain(z,h,4);
+ }
+
  orient(z);improve(z,step);orient(z);if(feasible)repair(z);int e=over(z);
  if(e==0)save(z);if(e<low||(e==0&&z.val>champion.val+1e-6)){low=e;champion=z;save(z);}
  double tol=(feasible?(1500+500*(mode%7)):5200)*(1-(step%70)/70.);

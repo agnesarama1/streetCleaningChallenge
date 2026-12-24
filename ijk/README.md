@@ -23,7 +23,11 @@ Nga kjo dosje ekzekuto `python3 certificate.py` për provën e i dhe `python3 ve
 | Instanca | Pikët | Koha maksimale | Kufiri |
 |---|---:|---:|---:|
 | i | E parealizueshme | — | 110457 |
-| j | 0.8426305062623327 | 113510 | 113715 |
-| k | 0.8402199362161789 | 153620 | 153676 |
+| j | 0.8466884388600391 | 113663 | 113715 |
+| k | 0.8455928103964112 | 153568 | 153676 |
 
-Nëntotali i dy zgjidhjeve valide është 1.6828504424785116. Për i nuk është caktuar vlerë artificiale. Raporti GraphRouteValidator.json është gjeneruar lokalisht nga moduli WebAssembly i https://graph-route-validator.netlify.app/.
+Nëntotali i dy zgjidhjeve valide është 1.6922812492564503. Për i nuk është caktuar vlerë artificiale. Raporti GraphRouteValidator.json është gjeneruar lokalisht nga moduli WebAssembly i https://graph-route-validator.netlify.app/.
+
+## Përmirësimi ndaj versionit 68e2775
+
+Dy kalimet shtesë nisen nga zgjidhjet e mëparshme. Kalimi i fundit provon zhvendosjen e segmenteve me 2 deri në 6 rrugë dhe përmbysjen e rendit brenda itinerarit duke ruajtur drejtimet ligjore. Në j numri i rrugëve opsionale të pastruara u rrit nga 43 në 45 dhe në k nga 84 në 86. Pikët e përbashkëta u rritën me 0.0094308068. Koha totale e udhëtimit u rrit me 7939 sekonda, pa tejkaluar kufijtë e mjeteve.
